@@ -1,0 +1,43 @@
+# faultforge.yaml — example chaos proxy configuration
+# Point faultforge at any upstream and define fault injection rules.
+
+upstream: http://localhost:8080
+
+rules:
+  # Add 500ms latency to all API calls 30% of the time
+  - name: slow-api
+    match:
+      path: "/api/*"
+    fault:
+      type: latency
+      latency_ms: 500
+    percentage: 30
+
+  # Return 503 for all POST requests to /api/orders
+  - name: orders-unavailable
+    match:
+      path: "/api/orders"
+      methods: ["POST"]
+    fault:
+      type: error
+      status_code: 503
+      body: '{"error":"service temporarily unavailable"}'
+    percentage: 100
+
+  # Drop connections to the health endpoint 10% of the time
+  - name: flaky-healthcheck
+    match:
+      path: "/health"
+    fault:
+      type: abort
+    percentage: 10
+
+  # Corrupt responses from the /api/data endpoint
+  - name: data-corruption
+    match:
+      path: "/api/data"
+      methods: ["GET"]
+    fault:
+      type: corrupt
+      body: '{"data": [1,2,3,4,5]}'
+    percentage: 5

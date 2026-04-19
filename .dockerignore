@@ -1,0 +1,7 @@
+.git
+*.exe
+faultforge
+demo-upstream
+.DS_Store
+.idea/
+.vscode/
